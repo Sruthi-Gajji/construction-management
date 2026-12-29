@@ -8,7 +8,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Numeric, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///app.db"))
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+if not DATABASE_URL.startswith("mysql"):
+    raise SystemExit("Set DATABASE_URL to your MySQL database first")
+engine = create_engine(DATABASE_URL)
 # Without SECRET_KEY set, everyone is logged out when the server restarts
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
