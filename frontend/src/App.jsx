@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import StatCard from "./components/StatCard";
 import { Permissions, Settings } from "./AdminExtras.jsx";
 
 const roles = ["Admin", "CEO", "Operations Manager", "Finance Manager",
@@ -369,11 +370,3 @@ function Table({ heads, rows }) {
   );
 }
 
-function StatCard({ title, value }) {
-  return (
-    <div className="stat-card">
-      <div className="stat-top"><span>{title}</span></div>
-      <h2>{value}</h2>
-    </div>
-  );
-}
