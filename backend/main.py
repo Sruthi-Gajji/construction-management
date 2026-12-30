@@ -635,3 +635,23 @@ def save_settings(data: SystemSettings, admin=Depends(admin_only)):
         log(db, admin, "Changed system settings")
         db.commit()
         return {"message": "Saved"}
+
+
+# ---------- PROJECT MANAGER ----------
+def pm_only(user=Depends(require("manage_project"))):
+    if user["role"] != "Project Manager":
+        raise HTTPException(403, "Project Managers only")
+    return user
+
+@app.get("/api/pm/projects")
+def pm_projects(user=Depends(pm_only)):
+    with Session(engine) as db:
+        rows = db.execute(
+            select(Project, Location.name)
+            .join(Location, Location.id == Project.location_id)
+            .where(Project.project_manager_id == user["id"], Project.active == True)
+        )
+        return [{"id": p.id, "name": p.name, "location": location,
+                 "budget": p.estimated_budget, "start_date": p.start_date,
+                 "end_date": p.end_date, "status": p.status}
+                for p, location in rows]
